@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aso Rock Life: Road to the Presidency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+        /* Sims 4 inspired custom styling & animations */
+        :root {
+            --ng-green: #008751;
+            --ng-green-dark: #005c37;
+            --ng-gold: #D4AF37;
+            --ng-gold-light: #F3E5AB;
+            --glass-bg: rgba(255, 255, 255, 0.86);
+            --glass-border: rgba(255, 255, 255, 0.65);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 45%, #fefce8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #0f172a;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 30px -10px rgba(0, 135, 81, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Floating Sims Plumbob Animation */
+        @keyframes floatPlumbob {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-9px) rotate(4deg) scale(1.04); }
+        }
+        .plumbob-anim {
+            animation: floatPlumbob 2.6s ease-in-out infinite;
+            filter: drop-shadow(0 6px 10px rgba(0, 135, 81, 0.35));
+        }
+
+        /* Subtle pulse for Presidency button */
+        @keyframes goldGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.65), 0 6px 18px rgba(212, 175, 55, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0), 0 8px 24px rgba(212, 175, 55, 0.55); }
+        }
+        .btn-presidency-glow {
+            animation: goldGlow 1.9s infinite;
+        }
+
+        /* Custom smooth progress bars */
+        .bar-fill {
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+        }
+
+        /* Game button polish */
+        .game-btn {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(0px) scale(0.98);
+        }
+        .game-btn:disabled {
+            opacity: 0.52;
+            cursor: not-allowed;
+        }
+
+        /* Toast slide-in */
+        @keyframes slideUpToast {
+            from { opacity: 0; transform: translate(-50%, 20px) scale(0.95); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .toast-enter {
+            animation: slideUpToast 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 135, 81, 0.25); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 135, 81, 0.45); }
+
+        /* Confetti canvas overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Scrolling Live Vote Ticker */
+        @keyframes tickerScroll {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: max-content;
+            animation: tickerScroll 28s linear infinite;
+        }
+        .ticker-track:hover {
+            animation-play-state: paused;
+        }
+
+        /* Meeting Time Gavel Strike Animation */
+        @keyframes gavelStrike {
+            0% { transform: rotate(-45deg); }
+            40% { transform: rotate(12deg); }
+            65% { transform: rotate(-6deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .gavel-anim {
+            transform-origin: bottom right;
+            animation: gavelStrike 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Spotlight pulse for Election Winning Day */
+        @keyframes spotlightPulse {
+            0%, 100% { opacity: 0.45; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.08); }
+        }
+        .spotlight-glow {
+            animation: spotlightPulse 2.4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+    <!-- Confetti overlay for winning election / major milestones -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Floating Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md items-center"></div>
+
+    <!-- ==================== WELCOME / ENTRY SCREEN ==================== -->
+    <div id="welcomeScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-panel w-full max-w-3xl rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+            <!-- Left Hero Banner -->
+            <div class="md:col-span-5 bg-gradient-to-br from-[#008751] via-[#006b40] to-[#004d2e] text-white p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+                <!-- Decorative subtle circles -->
+                <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/10"></div>
+                <div class="absolute -bottom-16 -left-10 w-44 h-44 rounded-full bg-[#D4AF37]/20"></div>
+
+                <div class="relative z-10">
+                    <!-- Floating Emblem Plumbob -->
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="plumbob-anim w-10 h-12 flex items-center justify-center">
+                            <svg viewBox="0 0 40 56" class="w-10 h-12">
+                                <polygon points="20,2 38,28 20,54 2,28" fill="#10b981" stroke="#fef08a" stroke-width="2"/>
+                                <polygon points="20,2 38,28 20,30" fill="#34d399" opacity="0.85"/>
+                                <polygon points="20,2 2,28 20,30" fill="#059669" opacity="0.9"/>
+                                <polygon points="20,54 38,28 20,30" fill="#047857" opacity="0.95"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold tracking-[0.2em] uppercase text-[#F3E5AB]">Sims-Style Civic RPG</span>
+                            <h1 class="text-2xl font-black tracking-tight leading-tight">Aso Rock Life</h1>
+                        </div>
+                    </div>
+
+                    <p class="text-emerald-50/90 text-sm leading-relaxed mb-6">
+                        Begin your journey as a <strong>Ward Community Assistant</strong> at Level 1. Serve your people, manage your needs, rise through <strong>100 levels</strong> of Nigerian governance, earn <strong>3 Stars</strong>, and campaign to become President of the Federal Republic of Nigeria.
+                    </p>
+                </div>
+
+                <!-- Career Path Mini Preview -->
+                <div class="relative z-10 bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 space-y-2 text-xs">
+                    <div class="font-bold text-[#F3E5AB] uppercase tracking-wider mb-1">Road to the Presidency</div>
+                    <div class="flex justify-between"><span>Lv 1–15</span><span class="font-semibold">Local Gov't / Ward</span></div>
+                    <div class="flex justify-between"><span>Lv 16–35</span><span class="font-semibold">State Assembly &amp; Ministries</span></div>
+                    <div class="flex justify-between"><span>Lv 36–60</span><span class="font-semibold">Federal Legislature</span></div>
+                    <div class="flex justify-between"><span>Lv 61–85</span><span class="font-semibold">Cabinet &amp; Governor</span></div>
+                    <div class="flex justify-between text-[#F3E5AB]"><span>Lv 86–100</span><span class="font-bold">★ Aso Rock Villa</span></div>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center bg-white/75">
+                <div class="mb-5">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Create Your Public Servant</h2>
+                    <p class="text-sm text-slate-500 mt-1">Enter your nickname and choose your home state to enter government service.</p>
+                </div>
+
+                <!-- Live Avatar Preview -->
+                <div class="flex items-center gap-4 bg-emerald-50/70 border border-emerald-100 rounded-2xl p-3 mb-5">
+                    <div id="welcomeAvatarPreview" class="w-16 h-16 rounded-2xl bg-white shadow-inner flex items-center justify-center border border-emerald-100 shrink-0"></div>
+                    <div class="min-w-0">
+                        <div id="previewNameLabel" class="font-bold text-slate-800 truncate">Your Nickname</div>
+                        <div class="text-xs font-semibold text-[#008751]">Level 1 · Ward Community Assistant</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">0 / 3 Stars · ₦50,000 Starting Allowance</div>
+                    </div>
+                </div>
+
+                <form id="startForm" class="space-y-4">
+                    <div>
+                        <label for="playerNickname" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Player Nickname</label>
+                        <input id="playerNickname" type="text" maxlength="22" required placeholder="e.g., Chief Ade, Hon. Zainab, Dr. Emeka"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#008751] focus:border-transparent font-medium text-slate-800 placeholder:text-slate-400" />
+                    </div>
+
+                    <div>
+                        <label for="homeState" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Home State / Geopolitical Zone</label>
+                        <select id="homeState" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#008751] font-medium text-slate-800">
+                            <option value="Lagos (South-West)">Lagos — South-West</option>
+                            <option value="Kano (North-West)">Kano — North-West</option>
+                            <option value="Rivers (South-South)">Rivers — South-South</option>
+                            <option value="Enugu (South-East)">Enugu — South-East</option>
+                            <option value="Oyo (South-West)">Oyo — South-West</option>
+                            <option value="FCT Abuja (North-Central)">FCT Abuja — North-Central</option>
+                            <option value="Kaduna (North-West)">Kaduna — North-West</option>
+                            <option value="Edo (South-South)">Edo — South-South</option>
+                            <option value="Borno (North-East)">Borno — North-East</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Avatar Style</label>
+                            <div id="stylePicker" class="flex gap-2">
+                                <button type="button" data-style="agbada" class="style-opt flex-1 py-2 rounded-xl border-2 border-[#008751] bg-emerald-50 text-xs font-bold text-emerald-900">Agbada</button>
+                                <button type="button" data-style="suit" class="style-opt flex-1 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">Suit</button>
+                                <button type="button" data-style="gele" class="style-opt flex-1 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">Traditional</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Accent Color</label>
+                            <div id="colorPicker" class="flex items-center gap-2 pt-1">
+                                <button type="button" data-color="#008751" class="color-opt w-8 h-8 rounded-full bg-[#008751] ring-2 ring-offset-2 ring-[#008751]"></button>
+                                <button type="button" data-color="#D4AF37" class="color-opt w-8 h-8 rounded-full bg-[#D4AF37] ring-offset-2"></button>
+                                <button type="button" data-color="#1d4ed8" class="color-opt w-8 h-8 rounded-full bg-[#1d4ed8] ring-offset-2"></button>
+                                <button type="button" data-color="#9f1239" class="color-opt w-8 h-8 rounded-full bg-[#9f1239] ring-offset-2"></button>
+                                <button type="button" data-color="#4c1d95" class="color-opt w-8 h-8 rounded-full bg-[#4c1d95] ring-offset-2"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="resumeBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-3">
+                        <div class="text-xs text-amber-900">
+                            <div class="font-bold">Saved Career Found!</div>
+                            <div id="resumeDetails" class="text-amber-800/80">Level 1 · Ward Community Assistant</div>
+                        </div>
+                        <button type="button" id="continueSaveBtn" class="game-btn px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0">Continue</button>
+                    </div>
+
+                    <button type="submit" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#008751] to-[#059669] hover:from-[#007043] hover:to-[#047857] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-700/25 tracking-wide">
+                        Enter Government Service →
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN GAME INTERFACE ==================== -->
+    <div id="gameApp" class="hidden min-h-screen flex flex-col">
+
+        <!-- TOP HUD BAR -->
+        <header class="sticky top-0 z-30 glass-panel border-b border-emerald-900/10 px-3 sm:px-5 py-2.5">
+            <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+                <!-- Identity & Role -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#008751] to-[#005c37] flex items-center justify-center text-white font-black text-sm shadow-sm shrink-0">
+                        NG
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="hudNickname" class="font-extrabold text-sm sm:text-base text-slate-900 truncate">Player</span>
+                            <span id="hudZoneBadge" class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#008751]">Lagos</span>
+                        </div>
+                        <div id="hudRole" class="text-[11px] sm:text-xs font-semibold text-[#008751] truncate">Ward Community Assistant</div>
+                    </div>
+                </div>
+
+                <!-- Level, XP Bar & Stars -->
+                <div class="flex items-center gap-3 sm:gap-4 flex-1 justify-center min-w-[200px] max-w-md">
+                    <div class="flex-1">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span id="hudLevel" class="text-slate-800">Level 1 / 100</span>
+                            <span id="hudXpText" class="text-slate-500">0 / 100 XP</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                            <div id="hudXpBar" class="bar-fill h-full bg-gradient-to-r from-[#008751] to-emerald-400 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3-Star Rating -->
+                    <div class="flex items-center gap-0.5 bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-xl shrink-0" title="Earn 3 Stars to Run for Presidency!">
+                        <span id="star1" class="text-base leading-none text-slate-300 transition-transform">★</span>
+                        <span id="star2" class="text-base leading-none text-slate-300 transition-transform">★</span>
+                        <span id="star3" class="text-base leading-none text-slate-300 transition-transform">★</span>
+                    </div>
+                </div>
+
+                <!-- Budget, Presidency Button & Controls -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Friday Election Clock -->
+                    <div class="hidden md:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-emerald-900">
+                        <span>📅</span>
+                        <span id="hudDayClock">Mon</span>
+                        <span class="text-slate-400">·</span>
+                        <span id="hudFridayCountdown" class="text-[#008751]">Election in 4d</span>
+                    </div>
+
+                    <button id="hudMeetingBtn" onclick="triggerMeetingTime()" title="Attend Scheduled Meeting" class="game-btn px-2.5 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1">
+                        <span>🏛️</span><span class="hidden sm:inline">Meeting</span>
+                    </button>
+
+                    <div class="bg-slate-900 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <span class="text-[#D4AF37]">₦</span>
+                        <span id="hudBudget">50,000</span>
+                    </div>
+
+                    <button id="runPresidencyBtn" class="hidden game-btn btn-presidency-glow px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] text-slate-950 font-black text-xs uppercase tracking-wider border border-amber-200">
+                        ★ Run for Presidency
+                    </button>
+
+                    <button id="audioToggleBtn" title="Toggle Sound Effects" class="game-btn w-8 h-8 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-sm shadow-sm">
+                        🔊
+                    </button>
+                    <button id="resetCareerBtn" title="Start New Career" class="game-btn px-2.5 h-8 rounded-xl bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-bold text-slate-600 shadow-sm">
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- LIVE ELECTION VOTE READING TICKER -->
+        <div class="bg-slate-900 text-white border-b border-[#D4AF37]/40 overflow-hidden py-1.5">
+            <div class="flex items-center">
+                <div class="bg-[#008751] text-white text-[10px] font-black uppercase tracking-wider px-3 py-0.5 shrink-0 z-10 flex items-center gap-1.5 shadow-md">
+                    <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+                    Live Votes
+                </div>
+                <div class="overflow-hidden flex-1">
+                    <div id="liveVoteTickerTrack" class="ticker-track text-[11px] font-semibold text-amber-100 whitespace-nowrap gap-8 pl-4">
+                        <span>🗳️ Weekly Friday Masses Voting opens every Friday! Register with APC, PDP, ADC, or NDC.</span>
+                        <span>★ Prizes: President ₦400M · Vice President ₦250M · Senate President ₦150M · Winning Party Masses ₦20M each!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN 3-COLUMN RESPONSIVE GRID -->
+        <main class="max-w-[1440px] w-full mx-auto p-3 sm:p-4 lg:p-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- LEFT SIDEBAR: Avatar, Plumbob & Sims Needs -->
+            <aside class="lg:col-span-3 space-y-4">
+                <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col items-center text-center relative overflow-hidden">
+                    <!-- Floating Sims Plumbob -->
+                    <div class="mb-1 plumbob-anim">
+                        <svg id="plumbobSvg" viewBox="0 0 40 56" class="w-9 h-12">
+                            <polygon id="plumbobMain" points="20,2 38,28 20,54 2,28" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+                            <polygon id="plumbobLight" points="20,2 38,28 20,30" fill="#6ee7b7" opacity="0.75"/>
+                            <polygon id="plumbobDark" points="20,54 38,28 20,30" fill="#047857" opacity="0.85"/>
+                        </svg>
+                    </div>
+
+                    <!-- Avatar Container -->
+                    <div id="gameAvatarContainer" class="w-24 h-24 rounded-full bg-gradient-to-b from-emerald-50 to-white border-4 border-white shadow-md flex items-center justify-center mb-3"></div>
+
+                    <div id="sidebarMoodBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Mood: Thriving
+                    </div>
+                    <div id="sidebarTierLabel" class="text-[11px] font-semibold text-slate-500">Tier 1 · Local Government</div>
+
+                    <!-- Star Power Mini Bar -->
+                    <div class="w-full mt-4 pt-3 border-t border-slate-200/70">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span class="text-amber-700">Star Power Progress</span>
+                            <span id="starPowerText" class="text-amber-800">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+                            <div id="starPowerBar" class="bar-fill h-full bg-gradient-to-r from-[#D4AF37] to-amber-400 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div id="starReqHint" class="text-[10px] text-slate-500 mt-1 text-left">Next Star: Complete 5 tasks (0/5)</div>
+                    </div>
+                </div>
+
+                <!-- Sims-Style Needs & Stats Bars -->
+                <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Needs &amp; Attributes</h3>
+                        <span class="text-[11px] font-semibold text-[#008751]" id="tasksCompletedStat">0 Tasks Done</span>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>⚡ Energy</span><span id="statEnergyVal">100%</span></div>
+                            <div class="h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div id="statEnergyBar" class="bar-fill h-full bg-emerald-500 rounded-full" style="width:100%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>👏 Public Approval</span><span id="statApprovalVal">55%</span></div>
+                            <div class="h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div id="statApprovalBar" class="bar-fill h-full bg-sky-500 rounded-full" style="width:55%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>🛡️ Integrity</span><span id="statIntegrityVal">70%</span></div>
+                            <div class="h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div id="statIntegrityBar" class="bar-fill h-full bg-indigo-500 rounded-full" style="width:70%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>🎤 Charisma</span><span id="statCharismaVal">30</span></div>
+                            <div class="h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div id="statCharismaBar" class="bar-fill h-full bg-amber-500 rounded-full" style="width:30%"></div></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between font-bold mb-1"><span>🏛️ Political Influence</span><span id="statInfluenceVal">15</span></div>
+                            <div class="h-2.5 bg-slate-200/80 rounded-full overflow-hidden"><div id="statInfluenceBar" class="bar-fill h-full bg-purple-600 rounded-full" style="width:15%"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER INTERACTIVE STAGE -->
+            <section class="lg:col-span-6 space-y-4">
+                <!-- Navigation Tabs -->
+                <div class="glass-panel rounded-2xl p-1.5 flex gap-1 overflow-x-auto">
+                    <button data-tab="office" class="nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#008751] text-white shadow-sm whitespace-nowrap">🏛️ My Office</button>
+                    <button data-tab="tasks" class="nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 whitespace-nowrap">📋 Area Tasks</button>
+                    <button data-tab="parties" class="nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 whitespace-nowrap">🚩 Parties &amp; Ads</button>
+                    <button data-tab="voting" class="nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 whitespace-nowrap">🗳️ Masses Vote</button>
+                    <button data-tab="career" class="nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 whitespace-nowrap">📈 Career</button>
+                </div>
+
+                <!-- TAB: MY OFFICE -->
+                <div id="tab-office" class="tab-panel space-y-4">
+                    <!-- Evolving SVG Office Environment -->
+                    <div class="glass-panel rounded-3xl overflow-hidden border border-white">
+                        <div class="relative w-full aspect-[16/9] bg-slate-100" id="officeSceneContainer">
+                            <!-- Dynamically rendered SVG office scene -->
+                        </div>
+                        <div class="p-4 sm:p-5 bg-white/80 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-[#008751]" id="officeLocationTag">Location: Local Ward Secretariat</div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-900" id="officeTitle">Ward Community Desk</h2>
+                            </div>
+                            <span id="officeNextUpgrade" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Next Office: Lv 16 State Assembly</span>
+                        </div>
+                    </div>
+
+                    <!-- Sims-Style Quick Needs Actions -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3">Quick Life &amp; Office Actions</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <button onclick="doQuickAction('rest')" class="game-btn p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 text-left">
+                                <div class="text-xl mb-1">☕</div>
+                                <div class="text-xs font-extrabold text-slate-800">Rest &amp; Drink Tea</div>
+                                <div class="text-[10px] font-semibold text-emerald-700">+35 Energy</div>
+                            </button>
+                            <button onclick="doQuickAction('gym')" class="game-btn p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200/70 text-left">
+                                <div class="text-xl mb-1">🏃</div>
+                                <div class="text-xs font-extrabold text-slate-800">Morning Jog</div>
+                                <div class="text-[10px] font-semibold text-sky-700">+15 Energy · +4 Charisma</div>
+                            </button>
+                            <button onclick="doQuickAction('study')" class="game-btn p-3 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200/70 text-left">
+                                <div class="text-xl mb-1">📖</div>
+                                <div class="text-xs font-extrabold text-slate-800">Study Constitution</div>
+                                <div class="text-[10px] font-semibold text-purple-700">+25 XP · +5 Influence · -12 EN</div>
+                            </button>
+                            <button onclick="doQuickAction('media')" class="game-btn p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/70 text-left">
+                                <div class="text-xl mb-1">🎙️</div>
+                                <div class="text-xs font-extrabold text-slate-800">Media Interview</div>
+                                <div class="text-[10px] font-semibold text-amber-700">+6 Approval · +5 Char · -15 EN</div>
+                            </button>
+                            <button onclick="doQuickAction('outreach')" class="game-btn p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 text-left">
+                                <div class="text-xl mb-1">🤝</div>
+                                <div class="text-xs font-extrabold text-slate-800">Town Outreach</div>
+                                <div class="text-[10px] font-semibold text-indigo-700">+5 Integrity · +5 App · -15 EN</div>
+                            </button>
+                            <button onclick="doQuickAction('fundraise')" class="game-btn p-3 rounded-2xl bg-lime-50 hover:bg-lime-100 border border-lime-200/70 text-left">
+                                <div class="text-xl mb-1">💼</div>
+                                <div class="text-xs font-extrabold text-slate-800">Civic Grant</div>
+                                <div class="text-[10px] font-semibold text-lime-800">+₦ Budget · +15 XP · -18 EN</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: AREA TASKS -->
+                <div id="tab-tasks" class="tab-panel hidden space-y-4">
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Area Civic Tasks</h2>
+                                <p class="text-xs text-slate-500">Complete tasks in your current tier to earn XP, Star Power, Budget &amp; Approval.</p>
+                            </div>
+                            <button onclick="refreshTasks()" class="game-btn px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">↻ Refresh</button>
+                        </div>
+                        <div id="tasksList" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: POLITICAL PARTIES, BILLBOARDS & TRANSFERS -->
+                <div id="tab-parties" class="tab-panel hidden space-y-4">
+                    <!-- Eligibility Status Card -->
+                    <div id="eligibilityCard" class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3 border border-emerald-200/70"></div>
+
+                    <!-- 4 Official Parties -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Political Parties (APC · PDP · ADC · NDC)</h2>
+                                <p class="text-xs text-slate-500">Join a party to run for office, send campaign funds, and share winning party payouts (₦20M each).</p>
+                            </div>
+                            <span id="myPartyBadge" class="text-xs font-black px-3 py-1 rounded-full bg-slate-200 text-slate-700">No Party</span>
+                        </div>
+                        <div id="partiesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Digital Billboards Marketplace -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Digital Billboards &amp; City Ads</h2>
+                            <p class="text-xs text-slate-500">Purchase high-impact billboards across Nigeria to boost live voter support and display on your skyline.</p>
+                        </div>
+                        <div id="billboardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Send Money to Party Members to Campaign -->
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Send Money to Party Members</h2>
+                            <p class="text-xs text-slate-500">Mobilize fellow party members to campaign for you across wards and states.</p>
+                        </div>
+                        <div id="partyMembersTransferList" class="space-y-2"></div>
+                        <div class="pt-2 border-t border-slate-200/70">
+                            <div class="text-[11px] font-bold uppercase text-slate-500 mb-1.5">Recent Campaign Transfers</div>
+                            <div id="transferLogList" class="space-y-1.5 max-h-32 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: FRIDAY WEEKLY MASSES VOTING -->
+                <div id="tab-voting" class="tab-panel hidden space-y-4">
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-black uppercase tracking-widest text-[#008751]">Online Masses Voting Portal</span>
+                                <h2 class="text-lg sm:text-xl font-black text-slate-900">Friday Weekly Elections</h2>
+                                <p class="text-xs text-slate-500">Vote for <strong>President</strong>, <strong>Vice President</strong>, and <strong>Senate President</strong>.</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span id="votingStatusPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Polling Opens Friday</span>
+                                <button onclick="fastForwardToFriday()" class="game-btn px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-[#F3E5AB] text-xs font-bold">
+                                    ⏩ Skip to Friday
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Declare Candidacy Controls -->
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs text-emerald-950">
+                                <div class="font-extrabold">Run for National Office</div>
+                                <div class="text-[11px] text-emerald-800">Requires: ₦200M · Clean Record · Level 20 · Party Member</div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="declareCandidacy('president')" class="game-btn px-3 py-1.5 rounded-xl bg-[#008751] text-white text-[11px] font-bold">Run: President</button>
+                                <button onclick="declareCandidacy('vp')" class="game-btn px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-[11px] font-bold">Run: VP</button>
+                                <button onclick="declareCandidacy('senate')" class="game-btn px-3 py-1.5 rounded-xl bg-teal-700 text-white text-[11px] font-bold">Run: Senate Pres.</button>
+                            </div>
+                        </div>
+
+                        <!-- Live Ballot for the 3 Offices -->
+                        <div id="ballotContainer" class="space-y-4"></div>
+
+                        <!-- Close Friday Polls & Announce Winners -->
+                        <button id="closeFridayElectionBtn" onclick="closeFridayElectionAndPay()" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] text-slate-950 font-black text-sm shadow-lg">
+                            🏆 Close Friday Polls, Reveal Winners &amp; Distribute Payouts!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB: CAREER LADDER (1-100) -->
+                <div id="tab-career" class="tab-panel hidden space-y-4">
+                    <div class="glass-panel rounded-3xl p-4 sm:p-5">
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">100-Level Government Career Ladder</h2>
+                        <p class="text-xs text-slate-500 mb-4">Rise from Ward Community Assistant (Lv 1) all the way to President of Nigeria (Lv 100).</p>
+                        <div id="careerLadderContainer" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- TAB: PRESIDENTIAL CAMPAIGN / ELECTION -->
+                <div id="tab-campaign" class="tab-panel hidden space-y-4">
+                    <div id="campaignLockedCard" class="glass-panel rounded-3xl p-6 text-center">
+                        <div class="text-4xl mb-2">🏛️</div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Presidential Election Portal</h2>
+                        <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Earn <strong>3 Stars</strong> by fulfilling area tasks and rising through government ranks to unlock your Presidential Campaign across Nigeria's 6 geopolitical zones.</p>
+                        <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm font-bold">
+                            Current Stars: <span id="lockedStarCount">0</span> / 3
+                        </div>
+                    </div>
+
+                    <div id="campaignActiveCard" class="hidden glass-panel rounded-3xl p-4 sm:p-6 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">INEC Official Election Mode</span>
+                                <h2 class="text-lg sm:text-xl font-black text-slate-900">Campaign Across Nigeria</h2>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] font-bold uppercase text-slate-500">Projected Vote Share</div>
+                                <div id="projectedVoteShare" class="text-xl font-black text-[#008751]">0%</div>
+                            </div>
+                        </div>
+
+                        <!-- 6 Geopolitical Zones -->
+                        <div id="zonesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                        <!-- Live Debate Section -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> Live Presidential Debate
+                                </span>
+                                <span id="debateStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10">Pending</span>
+                            </div>
+                            <p id="debateQuestionText" class="text-xs sm:text-sm font-medium text-slate-100">Loading debate question...</p>
+                            <div id="debateOptions" class="grid grid-cols-1 gap-2"></div>
+                        </div>
+
+                        <!-- Cast Election Vote / Results Button -->
+                        <button id="holdElectionBtn" onclick="runFinalElection()" class="game-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] text-slate-950 font-black text-sm sm:text-base shadow-lg">
+                            🗳️ Hold Presidential Election &amp; Tally Votes!
+                        </button>
+
+                        <!-- Election Result Box -->
+                        <div id="electionResultBox" class="hidden rounded-2xl p-4 border"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT SIDEBAR: Event Feed & Top Priority Tasks -->
+            <aside class="lg:col-span-3 space-y-4">
+                <!-- Featured Task Shortcut -->
+                <div class="glass-panel rounded-3xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Priority Area Task</h3>
+                        <button onclick="switchTab('tasks')" class="text-[11px] font-bold text-[#008751] hover:underline">View All</button>
+                    </div>
+                    <div id="featuredTaskCard"></div>
+                </div>
+
+                <!-- Live Political Activity Feed -->
+                <div class="glass-panel rounded-3xl p-4 flex flex-col max-h-[420px]">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-3">Aso Chronicle · Feed</h3>
+                    <div id="eventFeed" class="space-y-2.5 overflow-y-auto pr-1 text-xs"></div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- ==================== POLITICAL DILEMMA MODAL ==================== -->
+    <div id="dilemmaModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel bg-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl border border-white">
+            <div class="bg-gradient-to-r from-[#008751] to-[#005c37] text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">⚖️</span>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-widest text-[#F3E5AB]">Political Dilemma</div>
+                        <h3 id="dilemmaTitle" class="text-base font-extrabold">Breaking Event</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="dilemmaDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+                <div id="dilemmaChoices" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEVEL UP / CONFIRM MODAL ==================== -->
+    <div id="resetConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel bg-white w-full max-w-sm rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="text-3xl">🔄</div>
+            <h3 class="text-lg font-extrabold text-slate-900">Start a New Career?</h3>
+            <p class="text-xs text-slate-600">This will clear your current saved progress and return you to the welcome screen.</p>
+            <div class="flex gap-2">
+                <button onclick="document.getElementById('resetConfirmModal').classList.add('hidden')" class="game-btn flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+                <button onclick="confirmResetCareer()" class="game-btn flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MEETING TIME! ANIMATED MODAL ==================== -->
+    <div id="meetingModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel bg-white w-full max-w-xl rounded-3xl overflow-hidden shadow-2xl border-2 border-[#D4AF37]/60">
+            <div class="bg-gradient-to-r from-indigo-900 via-[#005c37] to-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <!-- Animated Gavel SVG -->
+                    <svg viewBox="0 0 64 64" class="w-11 h-11 gavel-anim shrink-0">
+                        <rect x="24" y="10" width="22" height="12" rx="3" fill="#D4AF37" transform="rotate(35 35 16)"/>
+                        <rect x="10" y="34" width="32" height="6" rx="2" fill="#f3e5ab" transform="rotate(-55 26 37)"/>
+                        <rect x="34" y="48" width="22" height="6" rx="2" fill="#92400e"/>
+                    </svg>
+                    <div>
+                        <div class="text-[10px] font-black uppercase tracking-[0.22em] text-[#F3E5AB] animate-pulse">● Time For Meeting</div>
+                        <h3 id="meetingTitle" class="text-lg font-black">Federal Executive Council</h3>
+                    </div>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/15">Live</span>
+            </div>
+            <!-- Animated SVG Council Table -->
+            <div class="bg-emerald-50/80 px-6 py-4 flex items-center justify-center border-b border-emerald-100">
+                <svg viewBox="0 0 420 110" class="w-full max-w-sm h-24">
+                    <ellipse cx="210" cy="60" rx="135" ry="34" fill="#008751" stroke="#D4AF37" stroke-width="4"/>
+                    <ellipse cx="210" cy="58" rx="110" ry="22" fill="#047857" opacity="0.65"/>
+                    <!-- Avatars seated around table -->
+                    <circle cx="110" cy="24" r="13" fill="#a0602b" stroke="#fff" stroke-width="2"/>
+                    <circle cx="165" cy="16" r="13" fill="#8d5524" stroke="#fff" stroke-width="2"/>
+                    <circle cx="210" cy="14" r="14" fill="#D4AF37" stroke="#fff" stroke-width="2"/>
+                    <circle cx="255" cy="16" r="13" fill="#8d5524" stroke="#fff" stroke-width="2"/>
+                    <circle cx="310" cy="24" r="13" fill="#a0602b" stroke="#fff" stroke-width="2"/>
+                    <text x="210" y="63" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">COUNCIL IN SESSION</text>
+                </svg>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="meetingAgendaText" class="text-sm text-slate-700 leading-relaxed font-medium"></p>
+                <div id="meetingChoices" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ELECTION WINNING DAY CELEBRATION MODAL ==================== -->
+    <div id="electionWinModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="relative bg-gradient-to-b from-[#004d2e] via-[#006b40] to-slate-950 text-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#D4AF37] overflow-hidden text-center space-y-5">
+            <!-- Animated Spotlights -->
+            <div class="spotlight-glow pointer-events-none absolute -top-20 left-1/4 w-64 h-64 rounded-full bg-[#D4AF37]/25 blur-3xl"></div>
+            <div class="spotlight-glow pointer-events-none absolute -bottom-20 right-1/4 w-64 h-64 rounded-full bg-emerald-400/25 blur-3xl"></div>
+
+            <div class="relative z-10 space-y-1">
+                <div class="text-xs font-black uppercase tracking-[0.28em] text-[#F3E5AB]">🎉 Official Friday Election Results 🎉</div>
+                <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Election Winning Day!</h2>
+                <p class="text-xs sm:text-sm text-emerald-100">Nigerian Flag Raised · Automated Treasury Payouts Distributed</p>
+            </div>
+
+            <!-- Winners Podium -->
+            <div id="winWinnersGrid" class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-left"></div>
+
+            <!-- Winning Party Masses Payout Breakdown -->
+            <div id="winPayoutReceipt" class="relative z-10 bg-white/10 border border-[#D4AF37]/40 rounded-2xl p-4 text-xs sm:text-sm text-emerald-50 space-y-1.5"></div>
+
+            <button onclick="document.getElementById('electionWinModal').classList.add('hidden')" class="relative z-10 game-btn px-8 py-3 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-amber-300 to-[#D4AF37] text-slate-950 font-black text-sm shadow-lg">
+                Continue Governing →
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE ONLINE PERSISTENCE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.FB = { ready: false, db: null, auth: null, appId: typeof __app_id !== 'undefined' ? __app_id : 'default-app-id', userId: null };
+
+        (async () => {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                window.FB.db = db;
+                window.FB.auth = auth;
+                window.FB.userId = auth.currentUser?.uid || null;
+                window.FB.ready = true;
+                window.FB.doc = doc;
+                window.FB.setDoc = setDoc;
+                window.FB.collection = collection;
+                window.FB.onSnapshot = onSnapshot;
+                if (typeof window.initOnlineSync === 'function') window.initOnlineSync();
+            } catch (e) {
+                console.warn('Online sync running in local AI multiplayer mode.', e);
+            }
+        })();
+    </script>
+
+    <script>
+        /* =====================================================================
+           ASO ROCK LIFE: ROAD TO THE PRESIDENCY — CORE GAME ENGINE
+           Single-file self-contained HTML/CSS/JS game
+        ===================================================================== */
+
+        const SAVE_KEY = 'aso_rock_life_save_v1';
+
+        /* ==================== WEB AUDIO SOUND ENGINE ==================== */
+        const SoundFX = {
+            enabled: true,
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+            },
+            playTone(freq = 440, duration = 0.12, type = 'sine', volume = 0.08) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(volume, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            },
+            click() { this.playTone(520, 0.06, 'sine', 0.05); },
+            success() {
+                this.playTone(523.25, 0.1, 'triangle', 0.07);
+                setTimeout(() => this.playTone(659.25, 0.14, 'triangle', 0.07), 85);
+            },
+            warn() { this.playTone(220, 0.18, 'sawtooth', 0.06); },
+            levelUp() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 0.18, 'triangle', 0.08), i * 95);
+                });
+            }
+        };
+
+        /* ==================== 100-LEVEL CAREER TIERS & TASKS ==================== */
+        const CAREER_TIERS = [
+            {
+                id: 1, name: 'Local Government', min: 1, max: 15,
+                officeTag: 'Local Ward Secretariat', officeTitle: 'Ward Community Desk', nextLabel: 'Next Office: Lv 16 State Assembly',
+                roles: ['Ward Community Assistant', 'Sanitation Coordinator', 'Youth Mobilization Officer', 'Ward Councillor', 'LGA Supervisor', 'LGA Vice Chairman', 'LGA Chairman']
+            },
+            {
+                id: 2, name: 'State Assembly & Ministries', min: 16, max: 35,
+                officeTag: 'State Secretariat Complex', officeTitle: 'State Ministry Chambers', nextLabel: 'Next Office: Lv 36 National Assembly',
+                roles: ['State Assembly Aide', 'State Representative', 'Deputy Majority Leader', 'Commissioner for Works', 'Commissioner for Health', 'Commissioner for Finance', 'Speaker of State Assembly']
+            },
+            {
+                id: 3, name: 'Federal Legislature', min: 36, max: 60,
+                officeTag: 'National Assembly, Abuja', officeTitle: 'Federal Legislative Office', nextLabel: 'Next Office: Lv 61 Cabinet & Governor',
+                roles: ['House of Reps Member', 'Committee Chairman', 'House Majority Whip', 'Senator of the Republic', 'Senate Committee Chair', 'Deputy Senate President', 'Senate President']
+            },
+            {
+                id: 4, name: 'Executive Cabinet & Governor', min: 61, max: 85,
+                officeTag: 'Government House / Federal Ministry', officeTitle: 'Executive Governor Suites', nextLabel: 'Next Office: Lv 86 Aso Rock Villa',
+                roles: ['Deputy Governor', 'State Governor', 'Minister of State', 'Minister of Power', 'Minister of Works', 'Minister of Finance', 'Secretary to the Gov. of the Federation']
+            },
+            {
+                id: 5, name: 'Aso Rock Villa (Presidency)', min: 86, max: 100,
+                officeTag: 'Aso Rock Presidential Villa, Abuja', officeTitle: 'Presidential Executive Suite', nextLabel: 'Highest Office in the Land ★',
+                roles: ['Chief of Staff to the President', 'National Security Adviser', 'Vice President', 'President-Elect', 'President of Nigeria', 'Grand Commander of the Federal Republic']
+            }
+        ];
+
+        const TASK_POOL = {
+            1: [
+                { title: 'Clean Ward Drainage', desc: 'Organize local youth to clear blocked gutters before the rainy season.', xp: 45, cost: 8000, budget: 22000, energy: 14, approval: 5, integrity: 3, star: 8 },
+                { title: 'Fix Community Borehole', desc: 'Restore clean drinking water access to 300 households in your ward.', xp: 55, cost: 15000, budget: 35000, energy: 18, approval: 7, integrity: 4, star: 10 },
+                { title: 'Host Ward Town Hall', desc: 'Listen to market women and elders about local security and lights.', xp: 40, cost: 5000, budget: 18000, energy: 12, approval: 6, integrity: 3, star: 7 },
+                { title: 'Repair Primary School Roof', desc: 'Ensure pupils have safe, dry classrooms before midterm exams.', xp: 60, cost: 20000, budget: 45000, energy: 20, approval: 8, integrity: 5, star: 12 }
+            ],
+            2: [
+                { title: 'Upgrade General Hospital', desc: 'Equip maternity wards with solar backup power and modern beds.', xp: 75, cost: 35000, budget: 80000, energy: 20, approval: 8, integrity: 5, star: 12 },
+                { title: 'Resurface State Highway', desc: 'Patch major potholes slowing trade between neighboring towns.', xp: 80, cost: 40000, budget: 95000, energy: 22, approval: 7, integrity: 4, star: 12 },
+                { title: 'Launch Youth Tech Hub', desc: 'Provide free coding bootcamps and internet for state graduates.', xp: 70, cost: 30000, budget: 75000, energy: 18, approval: 9, integrity: 5, star: 11 }
+            ],
+            3: [
+                { title: 'Pass Education Reform Bill', desc: 'Sponsor federal funding for teacher training and STEM labs.', xp: 105, cost: 50000, budget: 140000, energy: 22, approval: 9, integrity: 6, star: 14 },
+                { title: 'Audit Federal Highway Contracts', desc: 'Expose ghost contractors and recover misallocated public funds.', xp: 115, cost: 40000, budget: 150000, energy: 24, approval: 10, integrity: 9, star: 15 },
+                { title: 'Secure Rural Electrification Grant', desc: 'Bring solar mini-grids to 12 underserved constituencies.', xp: 95, cost: 45000, budget: 130000, energy: 20, approval: 8, integrity: 5, star: 13 }
+            ],
+            4: [
+                { title: 'Commission Industrial Park', desc: 'Attract manufacturing investors and create 5,000 skilled jobs.', xp: 140, cost: 80000, budget: 240000, energy: 24, approval: 11, integrity: 6, star: 16 },
+                { title: 'Digitize State Revenue', desc: 'Eliminate cash leakages and boost internally generated revenue.', xp: 130, cost: 60000, budget: 220000, energy: 20, approval: 9, integrity: 8, star: 15 },
+                { title: 'Stabilize Food Supply Chain', desc: 'Subsidize farm-to-market transport to lower food prices.', xp: 125, cost: 70000, budget: 210000, energy: 22, approval: 12, integrity: 5, star: 15 }
+            ],
+            5: [
+                { title: 'Sign National Power Act', desc: 'Expand grid capacity and incentivize renewable energy nationwide.', xp: 180, cost: 120000, budget: 400000, energy: 25, approval: 14, integrity: 8, star: 20 },
+                { title: 'Host Economic Summit in Abuja', desc: 'Secure $2B in foreign direct investment for infrastructure.', xp: 170, cost: 100000, budget: 380000, energy: 24, approval: 12, integrity: 6, star: 18 },
+                { title: 'Enact Anti-Corruption Charter', desc: 'Publish all federal ministry budgets live for citizen review.', xp: 190, cost: 90000, budget: 350000, energy: 22, approval: 15, integrity: 12, star: 20 }
+            ]
+        };
+
+        const DILEMMAS = [
+            {
+                title: 'Contractor Bribe Offer',
+                desc: 'A wealthy contractor offers ₦250,000 under the table to overlook a poorly built drainage project.',
+                choices: [
+                    { text: 'Reject & report the contractor (+10 Integrity, +8% Approval, +40 XP)', effect: { integrity: 10, approval: 8, xp: 40 }, msg: 'Citizens praised your bold integrity!' },
+                    { text: 'Force contractor to rebuild it properly (+6 Integrity, +5% Approval, +30 XP)', effect: { integrity: 6, approval: 5, xp: 30 }, msg: 'The project was rebuilt to standard.' },
+                    { text: 'Quietly take the funds (+₦250k, -15 Integrity, -8% Approval)', effect: { budget: 250000, integrity: -15, approval: -8 }, msg: 'Rumors spread in the local press...' }
+                ]
+            },
+            {
+                title: 'Youth Protest at Secretariat',
+                desc: 'Young citizens are protesting over unreliable street lighting and lack of local jobs.',
+                choices: [
+                    { text: 'Address them live & pledge quick fixes (+9% Approval, +6 Charisma, +35 XP)', effect: { approval: 9, charisma: 6, xp: 35, energy: -10 }, msg: 'Protesters cheered your transparency!' },
+                    { text: 'Send an aide with a written memo (-4% Approval, +15 XP)', effect: { approval: -4, xp: 15 }, msg: 'Crowd felt unheard.' }
+                ]
+            },
+            {
+                title: 'Viral Social Media Praise',
+                desc: 'A video of your team inspecting a local school early in the morning is trending nationwide!',
+                choices: [
+                    { text: 'Share project budget breakdown publicly (+8% Approval, +8 Integrity, +45 XP)', effect: { approval: 8, integrity: 8, xp: 45 }, msg: 'Followers loved the openness!' },
+                    { text: 'Use momentum to request a federal grant (+₦100,000, +5 Influence)', effect: { budget: 100000, influence: 5 }, msg: 'Grant approved by Abuja!' }
+                ]
+            }
+        ];
+
+        const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        const PARTIES = [
+            { id: 'APC', name: 'All Progressives Congress', color: '#008751', badgeBg: 'bg-emerald-100 text-emerald-900', border: 'border-emerald-500', treasury: 850000000, members: 42 },
+            { id: 'PDP', name: 'Peoples Democratic Party', color: '#dc2626', badgeBg: 'bg-rose-100 text-rose-900', border: 'border-rose-500', treasury: 790000000, members: 39 },
+            { id: 'ADC', name: 'African Democratic Congress', color: '#2563eb', badgeBg: 'bg-blue-100 text-blue-900', border: 'border-blue-500', treasury: 410000000, members: 26 },
+            { id: 'NDC', name: 'National Democratic Coalition', color: '#d97706', badgeBg: 'bg-amber-100 text-amber-900', border: 'border-amber-500', treasury: 360000000, members: 21 }
+        ];
+
+        const BILLBOARDS = [
+            { id: 'lagos', name: 'Lagos Third Mainland Mega Board', cost: 25000000, boost: 120, color: '#008751' },
+            { id: 'abuja', name: 'Abuja City Gate LED Screen', cost: 40000000, boost: 185, color: '#D4AF37' },
+            { id: 'kano', name: 'Kano Central Market Billboard', cost: 20000000, boost: 95, color: '#2563eb' },
+            { id: 'ph', name: 'Port Harcourt Civic Mega Screen', cost: 30000000, boost: 140, color: '#dc2626' }
+        ];
+
+        const DEFAULT_AI_CANDIDATES = [
+            { id: 'ai_1', name: 'Chief Bello Danjuma', party: 'APC', office: 'president', level: 48, money: 340000000, badRecord: false, votes: 420 },
+            { id: 'ai_2', name: 'Sen. Ngozi Okonkwo', party: 'PDP', office: 'president', level: 44, money: 290000000, badRecord: false, votes: 395 },
+            { id: 'ai_3', name: 'Dr. Tunde Bakare-Ade', party: 'ADC', office: 'president', level: 36, money: 245000000, badRecord: false, votes: 280 },
+            { id: 'ai_4', name: 'Barr. Amina Yusuf', party: 'APC', office: 'vp', level: 35, money: 260000000, badRecord: false, votes: 350 },
+            { id: 'ai_5', name: 'Hon. Chidi Eze', party: 'PDP', office: 'vp', level: 32, money: 225000000, badRecord: false, votes: 310 },
+            { id: 'ai_6', name: 'Sen. Ibrahim Musa', party: 'NDC', office: 'senate', level: 41, money: 270000000, badRecord: false, votes: 305 },
+            { id: 'ai_7', name: 'Sen. Folake Adeyemi', party: 'APC', office: 'senate', level: 39, money: 230000000, badRecord: false, votes: 335 }
+        ];
+
+        const AI_PARTY_MEMBERS = [
+            { id: 'm1', name: 'Comrade Kolawole S.', party: 'APC', role: 'Ward Mobilizer' },
+            { id: 'm2', name: 'Hajiya Zainab M.', party: 'APC', role: 'Women Leader' },
+            { id: 'm3', name: 'Emeka Nnamdi', party: 'PDP', role: 'Youth Coordinator' },
+            { id: 'm4', name: 'Fatima Abdullahi', party: 'PDP', role: 'State Delegate' },
+            { id: 'm5', name: 'Tobi Ogunleye', party: 'ADC', role: 'Digital Strategist' },
+            { id: 'm6', name: 'Uchechi Okafor', party: 'NDC', role: 'Grassroots Rep' }
+        ];
+
+        const MEETINGS_POOL = [
+            {
+                title: 'Federal Executive Council',
+                agenda: 'Power stability and road funding are on the table. As a key leader, which policy do you push?',
+                choices: [
+                    { text: 'Approve Solar Mini-Grids for rural wards (+35 XP, +6% Approval)', xp: 35, approval: 6, integrity: 4 },
+                    { text: 'Fast-track Federal Highway Rehabilitation (+30 XP, +₦15M Grant)', xp: 30, budget: 15000000, approval: 4 }
+                ]
+            },
+            {
+                title: 'Party National Caucus',
+                agenda: 'Friday Election Day is approaching! Party elders want your strategy for winning the masses.',
+                choices: [
+                    { text: 'Fund Grassroots Town Halls (+25 XP, +60 Votes)', xp: 25, votes: 60, charisma: 5 },
+                    { text: 'Pledge Clean Governance Pact (+30 XP, Clear Bad Record)', xp: 30, integrity: 10, clearRecord: true }
+                ]
+            }
+        ];
+
+        // 6 Geopolitical Zones for the Presidential Campaign
+        const GEOPOLITICAL_ZONES = [
+            { id: 'nw', name: 'North-West', base: 42 },
+            { id: 'ne', name: 'North-East', base: 40 },
+            { id: 'nc', name: 'North-Central', base: 46 },
+            { id: 'sw', name: 'South-West', base: 45 },
+            { id: 'se', name: 'South-East', base: 43 },
+            { id: 'ss', name: 'South-South', base: 44 }
+        ];
+
+        const DEBATE_QUESTION = {
+            q: '“Nigeria’s youth seek reliable electricity, jobs, and transparent governance. What is your top priority in your first 100 days as President?”',
+            options: [
+                { text: 'Decentralize power to states & audit every federal contract publicly.', bonus: 16, integrity: 6, msg: 'Standing ovation! Moderators praised your bold, measurable plan.' },
+                { text: 'Launch a massive national tech & agriculture job fund with private banks.', bonus: 13, charisma: 5, msg: 'Investors and young voters cheered your economic vision.' },
+                { text: 'Promise free everything overnight without explaining funding.', bonus: -4, integrity: -5, msg: 'Fact-checkers pressed hard on your budget math.' }
+            ]
+        };
+
+        // Default New Game State
+        function createInitialState(nickname, homeState, avatarStyle, avatarColor) {
+            return {
+                nickname: nickname || 'Citizen',
+                homeState: homeState || 'Lagos (South-West)',
+                avatarStyle: avatarStyle || 'agbada',
+                avatarColor: avatarColor || '#008751',
+                level: 1,
+                xp: 0,
+                budget: 50000,
+                energy: 100,
+                approval: 58,
+                integrity: 72,
+                charisma: 32,
+                influence: 18,
+                tasksCompleted: 0,
+                starPower: 0,
+                stars: 0,
+                isPresident: false,
+                badRecord: false,
+                party: null,
+                dayIndex: 0, // 0 = Monday ... 4 = Friday (Election Day)
+                billboardsOwned: [],
+                transfers: [],
+                votedOffices: { president: null, vp: null, senate: null },
+                candidates: JSON.parse(JSON.stringify(DEFAULT_AI_CANDIDATES)),
+                activeTasks: [],
+                feed: [
+                    { text: `Welcome, ${nickname}! You entered government service as a Ward Community Assistant in ${homeState}.`, type: 'good', time: 'Just now' }
+                ],
+                campaign: {
+                    zoneSupport: { nw: 42, ne: 40, nc: 46, sw: 45, se: 43, ss: 44 },
+                    debateAnswered: false,
+                    debateBonus: 0,
+                    wonElection: false
+                }
+            };
+        }
+
+        /* ==================== ELIGIBILITY, PARTIES, VOTING & PAYOUTS ==================== */
+        function getEligibility() {
+            const hasMoney = state.budget >= 200000000;
+            const cleanRecord = !state.badRecord;
+            const hasLevel = state.level >= 20;
+            return { hasMoney, cleanRecord, hasLevel, eligible: hasMoney && cleanRecord && hasLevel };
+        }
+
+        window.initOnlineSync = function () {
+            try {
+                if (!window.FB.ready || !window.FB.db) return;
+                const colRef = window.FB.collection(window.FB.db, 'artifacts', window.FB.appId, 'public', 'data', 'candidates');
+                window.FB.onSnapshot(colRef, (snap) => {
+                    const online = [];
+                    snap.forEach(d => online.push({ id: d.id, ...d.data() }));
+                    if (online.length > 0 && state) {
+                        const existingIds = new Set(online.map(o => o.id));
+                        state.candidates = [...online, ...DEFAULT_AI_CANDIDATES.filter(a => !existingIds.has(a.id))];
+                        renderVoting();
+                        renderLiveTicker();
+                    }
+                }, (err) => console.warn('onSnapshot error:', err));
+            } catch (e) {}
+        };
+
+        async function syncCandidateToOnline(cand) {
+            if (!window.FB || !window.FB.ready) return;
+            try {
+                const ref = window.FB.doc(window.FB.db, 'artifacts', window.FB.appId, 'public', 'data', 'candidates', cand.id);
+                await window.FB.setDoc(ref, cand, { merge: true });
+            } catch (e) {}
+        }
+
+        function joinParty(partyId) {
+            state.party = partyId;
+            SoundFX.success();
+            showToast(`🚩 You joined ${partyId}! You can now run for office & mobilize members.`, 'gold');
+            addFeed(`Joined political party ${partyId}.`, 'level');
+            saveState();
+            renderAll();
+        }
+
+        function buyBillboard(bId) {
+            const b = BILLBOARDS.find(x => x.id === bId);
+            if (!b) return;
+            if (state.billboardsOwned.includes(bId)) return showToast('You already own this billboard!', 'green');
+            if (state.budget < b.cost) {
+                SoundFX.warn();
+                return showToast(`Need ₦${formatNaira(b.cost)} for ${b.name}.`, 'red');
+            }
+            state.budget -= b.cost;
+            state.billboardsOwned.push(bId);
+            state.approval = clamp(state.approval + 6);
+            // Boost player's candidate votes if running
+            const myCand = state.candidates.find(c => c.id === 'player_' + state.nickname);
+            if (myCand) {
+                myCand.votes += b.boost;
+                syncCandidateToOnline(myCand);
+            }
+            SoundFX.levelUp();
+            showToast(`📺 Billboard live at ${b.name}! +${b.boost} Votes`, 'gold');
+            addFeed(`Purchased ${b.name} billboard (+${b.boost} voter reach).`, 'good');
+            saveState();
+            renderAll();
+        }
+
+        function sendMoneyToMember(memberId, amount = 5000000) {
+            if (!state.party) return showToast('Join a political party first!', 'red');
+            if (state.budget < amount) {
+                SoundFX.warn();
+                return showToast(`Need ₦${formatNaira(amount)} to send campaign funds.`, 'red');
+            }
+            const m = AI_PARTY_MEMBERS.find(x => x.id === memberId);
+            state.budget -= amount;
+            const voteBoost = Math.round(amount / 1000000) * 12;
+            const myCand = state.candidates.find(c => c.id === 'player_' + state.nickname);
+            if (myCand) {
+                myCand.votes += voteBoost;
+                syncCandidateToOnline(myCand);
+            }
+            state.transfers.unshift({ to: m ? m.name : 'Party Member', party: state.party, amount, boost: voteBoost, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            SoundFX.success();
+            showToast(`💸 Sent ₦${formatNaira(amount)} to ${m ? m.name : 'member'}! +${voteBoost} Votes`, 'green');
+            addFeed(`Transferred ₦${formatNaira(amount)} to ${m ? m.name : 'member'} (${state.party}) for campaigning.`, 'good');
+            saveState();
+            renderAll();
+        }
+
+        function declareCandidacy(office) {
+            if (!state.party) {
+                SoundFX.warn();
+                return showToast('Request to join a Party (APC, PDP, ADC, NDC) first!', 'red');
+            }
+            const el = getEligibility();
+            if (!el.eligible) {
+                SoundFX.warn();
+                return showToast('Not eligible yet! Need ₦200M, Clean Record & Level 20.', 'red');
+            }
+            const cid = 'player_' + state.nickname;
+            state.candidates = state.candidates.filter(c => c.id !== cid);
+            const myCand = {
+                id: cid, name: state.nickname, party: state.party, office,
+                level: state.level, money: state.budget, badRecord: state.badRecord,
+                votes: 310 + state.billboardsOwned.length * 100
+            };
+            state.candidates.unshift(myCand);
+            syncCandidateToOnline(myCand);
+            SoundFX.levelUp();
+            showToast(`🎉 You are officially on the Friday ballot for ${office.toUpperCase()}!`, 'gold');
+            addFeed(`Declared candidacy for ${office.toUpperCase()} under ${state.party}.`, 'level');
+            saveState();
+            renderAll();
+        }
+
+        function castMassVote(office, candidateId) {
+            if (state.dayIndex !== 4) {
+                SoundFX.warn();
+                return showToast('Masses voting opens every Friday! Click "Skip to Friday" to test now.', 'red');
+            }
+            const cand = state.candidates.find(c => c.id === candidateId);
+            if (!cand) return;
+            state.votedOffices[office] = candidateId;
+            cand.votes += 1;
+            syncCandidateToOnline(cand);
+            SoundFX.success();
+            showToast(`🗳️ Voted for ${cand.name} (${cand.party})!`, 'green');
+            saveState();
+            renderVoting();
+            renderLiveTicker();
+        }
+
+        function fastForwardToFriday() {
+            state.dayIndex = 4; // Friday!
+            SoundFX.levelUp();
+            showToast('📅 It is now FRIDAY — Weekly Masses Voting is OPEN!', 'gold');
+            addFeed('Polls are OPEN across Nigeria for Friday Weekly Elections!', 'level');
+            saveState();
+            renderAll();
+        }
+
+        function closeFridayElectionAndPay() {
+            if (state.dayIndex !== 4) {
+                state.dayIndex = 4;
+            }
+            const pickWinner = (office) => {
+                const list = state.candidates.filter(c => c.office === office).sort((a, b) => b.votes - a.votes);
+                return list[0] || { name: 'TBD', party: 'APC', votes: 0, id: '' };
+            };
+            const pres = pickWinner('president');
+            const vp = pickWinner('vp');
+            const sen = pickWinner('senate');
+            const winningParty = pres.party;
+            const myId = 'player_' + state.nickname;
+
+            let myPrize = 0;
+            const notes = [];
+            if (pres.id === myId) { myPrize += 400000000; state.isPresident = true; notes.push('President Winner: +₦400,000,000'); }
+            if (vp.id === myId) { myPrize += 250000000; notes.push('Vice President Winner: +₦250,000,000'); }
+            if (sen.id === myId) { myPrize += 150000000; notes.push('Senate President Winner: +₦150,000,000'); }
+            if (state.party === winningParty && pres.id !== myId) {
+                myPrize += 20000000;
+                notes.push(`Winning Party (${winningParty}) Mass Member Payout: +₦20,000,000`);
+            }
+            state.budget += myPrize;
+
+            // Advance clock to Saturday
+            state.dayIndex = 5;
+
+            // Show Dramatic Election Winning Day Modal
+            document.getElementById('winWinnersGrid').innerHTML = `
+                <div class="bg-white/10 border border-[#D4AF37]/50 rounded-2xl p-3">
+                    <div class="text-[10px] font-bold text-[#F3E5AB] uppercase">President · ₦400M</div>
+                    <div class="font-black text-sm mt-1">${pres.name}</div>
+                    <div class="text-[11px] text-emerald-200">${pres.party} · ${pres.votes} votes</div>
+                </div>
+                <div class="bg-white/10 border border-white/20 rounded-2xl p-3">
+                    <div class="text-[10px] font-bold text-emerald-200 uppercase">Vice President · ₦250M</div>
+                    <div class="font-black text-sm mt-1">${vp.name}</div>
+                    <div class="text-[11px] text-emerald-200">${vp.party} · ${vp.votes} votes</div>
+                </div>
+                <div class="bg-white/10 border border-white/20 rounded-2xl p-3">
+                    <div class="text-[10px] font-bold text-emerald-200 uppercase">Senate President · ₦150M</div>
+                    <div class="font-black text-sm mt-1">${sen.name}</div>
+                    <div class="text-[11px] text-emerald-200">${sen.party} · ${sen.votes} votes</div>
+                </div>
+            `;
+            document.getElementById('winPayoutReceipt').innerHTML = `
+                <div class="font-extrabold text-[#F3E5AB]">Winning Party Bonus: ${winningParty} Members get ₦20M each!</div>
+                <div>${myPrize > 0 ? `🎉 <strong>Your Total Payout: +₦${formatNaira(myPrize)}</strong> (${notes.join(' | ')})` : `Join ${winningParty} or run next Friday to earn payouts!`}</div>
+            `;
+
+            document.getElementById('electionWinModal').classList.remove('hidden');
+            SoundFX.levelUp();
+            launchConfetti(180);
+            addFeed(`Election Results: ${pres.name} (${pres.party}) wins President!`, 'level');
+            saveState();
+            renderAll();
+        }
+
+        function triggerMeetingTime() {
+            const m = MEETINGS_POOL[Math.floor(Math.random() * MEETINGS_POOL.length)];
+            document.getElementById('meetingTitle').textContent = m.title;
+            document.getElementById('meetingAgendaText').textContent = m.agenda;
+            const c = document.getElementById('meetingChoices');
+            c.innerHTML = '';
+            m.choices.forEach(ch => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-[#008751] hover:bg-emerald-50 text-xs sm:text-sm font-bold text-slate-800';
+                btn.textContent = ch.text;
+                btn.onclick = () => {
+                    if (ch.xp) gainXP(ch.xp);
+                    if (ch.budget) state.budget += ch.budget;
+                    if (ch.approval) state.approval = clamp(state.approval + ch.approval);
+                    if (ch.integrity) state.integrity = clamp(state.integrity + ch.integrity);
+                    if (ch.charisma) state.charisma = clamp(state.charisma + ch.charisma);
+                    if (ch.clearRecord) state.badRecord = false;
+                    if (ch.votes) {
+                        const myCand = state.candidates.find(x => x.id === 'player_' + state.nickname);
+                        if (myCand) myCand.votes += ch.votes;
+                    }
+                    document.getElementById('meetingModal').classList.add('hidden');
+                    SoundFX.success();
+                    showToast('Meeting decision enacted!', 'green');
+                    addFeed(`Attended ${m.title}: ${ch.text}`, 'info');
+                    saveState();
+                    renderAll();
+                };
+                c.appendChild(btn);
+            });
+            SoundFX.playTone(190, 0.25, 'triangle', 0.14); // Gavel thud
+            setTimeout(() => SoundFX.playTone(587, 0.18, 'sine', 0.08), 180);
+            document.getElementById('meetingModal').classList.remove('hidden');
+        }
+
+        function renderLiveTicker() {
+            const track = document.getElementById('liveVoteTickerTrack');
+            if (!track) return;
+            const items = state.candidates
+                .slice(0, 8)
+                .map(c => `<span>🏛️ ${c.office.toUpperCase()}: <strong>${c.name}</strong> (${c.party}) — <span class="text-[#F3E5AB]">${c.votes} votes</span></span>`)
+                .join('<span class="opacity-40">•</span>');
+            track.innerHTML = items + '<span class="opacity-40">•</span>' + items;
+        }
+
+        function renderPartiesAndBillboards() {
+            const el = getEligibility();
+            const ec = document.getElementById('eligibilityCard');
+            if (ec) {
+                ec.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-slate-900">Candidate Eligibility Status</h3>
+                        <span class="px-3 py-1 rounded-full text-xs font-black ${el.eligible ? 'bg-emerald-100 text-[#008751]' : 'bg-rose-100 text-rose-700'}">
+                            ${el.eligible ? '✓ ELIGIBLE TO RUN' : '✗ NOT YET ELIGIBLE'}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-bold">
+                        <div class="p-2.5 rounded-xl border ${el.hasMoney ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                            ${el.hasMoney ? '✅' : '❌'} Money ≥ ₦200M
+                        </div>
+                        <div class="p-2.5 rounded-xl border ${el.cleanRecord ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-800'}">
+                            ${el.cleanRecord ? '✅' : '❌'} No Bad Record
+                        </div>
+                        <div class="p-2.5 rounded-xl border ${el.hasLevel ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+                            ${el.hasLevel ? '✅' : '❌'} Level ≥ 20 (Lv ${state.level})
+                        </div>
+                    </div>
+                `;
+            }
+
+            const myPartyBadge = document.getElementById('myPartyBadge');
+            if (myPartyBadge) myPartyBadge.textContent = state.party ? `Member: ${state.party}` : 'No Party';
+
+            const pg = document.getElementById('partiesGrid');
+            if (pg) {
+                pg.innerHTML = PARTIES.map(p => `
+                    <div class="p-4 rounded-2xl border-2 ${state.party === p.id ? p.border + ' bg-emerald-50/40' : 'border-slate-200 bg-white'} space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${p.badgeBg}">${p.id}</span>
+                            <span class="text-[11px] font-bold text-slate-500">${p.members} members</span>
+                        </div>
+                        <div class="font-extrabold text-sm text-slate-900">${p.name}</div>
+                        <div class="text-[11px] text-slate-500">Treasury: ₦${formatNaira(p.treasury)}</div>
+                        <button onclick="joinParty('${p.id}')" class="game-btn w-full py-2 rounded-xl text-xs font-extrabold ${state.party === p.id ? 'bg-slate-200 text-slate-700' : 'bg-slate-900 text-white hover:bg-[#008751]'}">
+                            ${state.party === p.id ? 'Joined ✓' : 'Request to Join ' + p.id}
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            const bg = document.getElementById('billboardsGrid');
+            if (bg) {
+                bg.innerHTML = BILLBOARDS.map(b => {
+                    const owned = state.billboardsOwned.includes(b.id);
+                    return `
+                        <div class="p-4 rounded-2xl border ${owned ? 'border-[#D4AF37] bg-amber-50/60' : 'border-slate-200 bg-white'} space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-black text-slate-900">📺 ${b.name}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#008751]">+${b.boost} Votes</span>
+                            </div>
+                            <div class="text-xs font-bold text-slate-600">Cost: ₦${formatNaira(b.cost)}</div>
+                            <button onclick="buyBillboard('${b.id}')" ${owned ? 'disabled' : ''} class="game-btn w-full py-2 rounded-xl text-xs font-extrabold ${owned ? 'bg-amber-200 text-amber-900' : 'bg-[#008751] text-white'}">
+                                ${owned ? 'Live on Skyline ✓' : 'Pay for Billboard'}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const ml = document.getElementById('partyMembersTransferList');
+            if (ml) {
+                const sameParty = state.party ? AI_PARTY_MEMBERS.filter(m => m.party === state.party) : AI_PARTY_MEMBERS.slice(0, 3);
+                ml.innerHTML = sameParty.map(m => `
+                    <div class="p-3 rounded-2xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold text-slate-900">${m.name} <span class="text-[10px] font-bold text-[#008751]">(${m.party})</span></div>
+                            <div class="text-[10px] text-slate-500">${m.role}</div>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="sendMoneyToMember('${m.id}', 5000000)" class="game-btn px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] font-bold text-emerald-900">Send ₦5M</button>
+                            <button onclick="sendMoneyToMember('${m.id}', 10000000)" class="game-btn px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-[11px] font-bold text-amber-900">Send ₦10M</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const tl = document.getElementById('transferLogList');
+            if (tl) {
+                tl.innerHTML = state.transfers.length === 0
+                    ? '<div class="text-slate-400">No campaign transfers sent yet.</div>'
+                    : state.transfers.slice(0, 8).map(t => `<div class="p-2 rounded-xl bg-emerald-50/60 border border-emerald-100">💸 Sent <strong>₦${formatNaira(t.amount)}</strong> to ${t.to} (${t.party}) · +${t.boost} votes <span class="text-slate-400">${t.time}</span></div>`).join('');
+            }
+        }
+
+        function renderVoting() {
+            const isFriday = state.dayIndex === 4;
+            const pill = document.getElementById('votingStatusPill');
+            if (pill) {
+                pill.textContent = isFriday ? '🟢 POLLS OPEN (FRIDAY)' : `Opens Friday (Today: ${DAYS_OF_WEEK[state.dayIndex]})`;
+                pill.className = isFriday ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-[#008751]' : 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+            }
+
+            const bc = document.getElementById('ballotContainer');
+            if (!bc) return;
+            const offices = [
+                { key: 'president', label: 'President (Prize: ₦400M)' },
+                { key: 'vp', label: 'Vice President (Prize: ₦250M)' },
+                { key: 'senate', label: 'Senate President (Prize: ₦150M)' }
+            ];
+            bc.innerHTML = offices.map(o => {
+                const list = state.candidates.filter(c => c.office === o.key);
+                return `
+                    <div class="space-y-2">
+                        <div class="text-xs font-black uppercase tracking-wider text-slate-700">${o.label}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${list.map(c => {
+                                const voted = state.votedOffices[o.key] === c.id;
+                                return `
+                                    <div class="p-3 rounded-2xl border ${voted ? 'border-[#008751] bg-emerald-50/70' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold text-slate-900 truncate">${c.name}</div>
+                                            <div class="text-[10px] font-bold text-slate-500">${c.party} · Lv ${c.level} · <span class="text-[#008751]">${c.votes} votes</span></div>
+                                        </div>
+                                        <button onclick="castMassVote('${o.key}', '${c.id}')" class="game-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${voted ? 'bg-[#008751] text-white' : 'bg-slate-900 text-white hover:bg-[#008751]'}">
+                                            ${voted ? 'Voted ✓' : 'Vote'}
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let state = null;
+        let selectedWelcomeStyle = 'agbada';
+        let selectedWelcomeColor = '#008751';
+
+        /* ==================== HELPER FUNCTIONS ==================== */
+        function clamp(v, min = 0, max = 100) { return Math.max(min, Math.min(max, v)); }
+        function formatNaira(n) { return Math.round(n).toLocaleString('en-NG'); }
+        function xpNeededForLevel(lvl) { return 90 + (lvl - 1) * 28; }
+
+        function getTierForLevel(lvl) {
+            return CAREER_TIERS.find(t => lvl >= t.min && lvl <= t.max) || CAREER_TIERS[4];
+        }
+
+        function getRoleTitle(lvl) {
+            if (state && state.isPresident) return 'President of the Federal Republic of Nigeria';
+            const tier = getTierForLevel(lvl);
+            const span = tier.max - tier.min + 1;
+            const idx = Math.min(tier.roles.length - 1, Math.floor(((lvl - tier.min) / span) * tier.roles.length));
+            return tier.roles[idx];
+        }
+
+        function showToast(msg, tone = 'green') {
+            const c = document.getElementById('toastContainer');
+            const colors = {
+                green: 'bg-[#008751] text-white border-emerald-300',
+                gold: 'bg-gradient-to-r from-[#D4AF37] to-amber-500 text-slate-950 border-amber-200',
+                red: 'bg-rose-600 text-white border-rose-300'
+            };
+            const el = document.createElement('div');
+            el.className = `toast-enter px-4 py-2.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold text-center ${colors[tone] || colors.green}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 320);
+            }, 3100);
+        }
+
+        function addFeed(text, type = 'info') {
+            const now = new Date();
+            const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.feed.unshift({ text, type, time: t });
+            if (state.feed.length > 22) state.feed.pop();
+        }
+
+        function saveState() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        /* ==================== SVG AVATAR & OFFICE RENDERERS ==================== */
+        function buildAvatarSVG(style, color) {
+            const hat = style === 'agbada'
+                ? `<path d="M22,26 Q40,12 58,26 L56,31 Q40,22 24,31 Z" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>`
+                : style === 'gele'
+                ? `<ellipse cx="40" cy="24" rx="22" ry="12" fill="${color}" stroke="#fde68a" stroke-width="1.5"/><path d="M20,24 Q40,8 60,24" fill="none" stroke="#fef08a" stroke-width="1.5"/>`
+                : `<path d="M24,29 Q28,15 40,16 Q52,15 56,29 Z" fill="#1e293b"/>`;
+
+            const outfit = style === 'suit'
+                ? `<path d="M16,78 Q18,54 40,54 Q62,54 64,78 Z" fill="#1e293b"/><polygon points="40,54 34,78 46,78" fill="#ffffff"/><polygon points="40,56 37,62 40,74 43,62" fill="${color}"/>`
+                : `<path d="M12,78 Q16,52 40,52 Q64,52 68,78 Z" fill="${color}"/><path d="M32,52 L40,68 L48,52" fill="none" stroke="#fde68a" stroke-width="2.5"/>`;
+
+            return `<svg viewBox="0 0 80 80" class="w-full h-full">
+                ${outfit}
+                <rect x="34" y="45" width="12" height="11" rx="4" fill="#8d5524"/>
+                <circle cx="40" cy="36" r="15" fill="#a0602b"/>
+                ${hat}
+                <circle cx="34.5" cy="36" r="2" fill="#0f172a"/>
+                <circle cx="45.5" cy="36" r="2" fill="#0f172a"/>
+                <path d="M35,43 Q40,47 45,43" fill="none" stroke="#3b1d0a" stroke-width="2" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        function renderOfficeSVG(tierId) {
+            const palettes = {
+                1: { wall: '#f0fdf4', accent: '#008751', desk: '#92400e', windowSky: '#bae6fd', label: 'WARD' },
+                2: { wall: '#ecfdf5', accent: '#047857', desk: '#78350f', windowSky: '#93c5fd', label: 'STATE' },
+                3: { wall: '#f8fafc', accent: '#065f46', desk: '#451a03', windowSky: '#7dd3fc', label: 'NASS' },
+                4: { wall: '#fefce8', accent: '#008751', desk: '#3b1d0a', windowSky: '#60a5fa', label: 'GOV' },
+                5: { wall: '#fffbeb', accent: '#D4AF37', desk: '#2c1406', windowSky: '#38bdf8', label: 'ASO ROCK' }
+            };
+            const p = palettes[tierId] || palettes[1];
+
+            return `<svg viewBox="0 0 640 360" class="w-full h-full block">
+                <!-- Background Wall -->
+                <rect width="640" height="250" fill="${p.wall}"/>
+                <!-- Floor -->
+                <rect y="250" width="640" height="110" fill="${tierId >= 4 ? '#fef3c7' : '#e2e8f0'}"/>
+                <line x1="0" y1="250" x2="640" y2="250" stroke="${p.accent}" stroke-width="4" opacity="0.4"/>
+
+                <!-- Panoramic Window -->
+                <rect x="200" y="34" width="240" height="128" rx="14" fill="${p.windowSky}" stroke="#ffffff" stroke-width="6"/>
+                <!-- City skyline silhouettes inside window -->
+                <rect x="220" y="106" width="28" height="56" fill="#0f172a" opacity="0.18"/>
+                <rect x="256" y="88" width="36" height="74" fill="#0f172a" opacity="0.22"/>
+                <rect x="302" y="72" width="44" height="90" fill="${tierId === 5 ? '#008751' : '#0f172a'}" opacity="0.25"/>
+                <rect x="356" y="96" width="32" height="66" fill="#0f172a" opacity="0.18"/>
+                <rect x="396" y="112" width="24" height="50" fill="#0f172a" opacity="0.16"/>
+                ${tierId === 5 ? '<circle cx="324" cy="60" r="14" fill="#fde047" opacity="0.9"/>' : ''}
+
+                <!-- Nigerian Flag Standing Left -->
+                <rect x="92" y="90" width="5" height="165" fill="#D4AF37"/>
+                <circle cx="94.5" cy="88" r="6" fill="#D4AF37"/>
+                <g transform="translate(97,94)">
+                    <rect width="18" height="36" fill="#008751"/>
+                    <rect x="18" width="18" height="36" fill="#ffffff"/>
+                    <rect x="36" width="18" height="36" fill="#008751"/>
+                </g>
+
+                <!-- Wall Crest / Seal -->
+                <circle cx="520" cy="96" r="34" fill="#ffffff" stroke="${p.accent}" stroke-width="4"/>
+                <text x="520" y="101" text-anchor="middle" font-size="11" font-weight="900" fill="${p.accent}">${p.label}</text>
+
+                <!-- Potted Plant Right -->
+                <rect x="525" y="210" width="34" height="40" rx="6" fill="#b45309"/>
+                <circle cx="542" cy="194" r="20" fill="#008751"/>
+                <circle cx="528" cy="186" r="14" fill="#10b981"/>
+                <circle cx="556" cy="186" r="14" fill="#059669"/>
+
+                <!-- Executive Desk -->
+                <rect x="160" y="206" width="320" height="22" rx="6" fill="${p.desk}"/>
+                <rect x="180" y="228" width="280" height="68" rx="6" fill="${p.desk}" opacity="0.88"/>
+                <!-- Gold Desk Trim for Higher Tiers -->
+                ${tierId >= 3 ? `<rect x="200" y="242" width="240" height="4" rx="2" fill="#D4AF37" opacity="0.8"/>` : ''}
+                <!-- Laptop -->
+                <rect x="275" y="176" width="76" height="30" rx="4" fill="#1e293b"/>
+                <rect x="280" y="180" width="66" height="22" rx="2" fill="#10b981" opacity="0.35"/>
+                <!-- Desk Nameplate -->
+                <rect x="368" y="191" width="68" height="15" rx="3" fill="#D4AF37"/>
+                <!-- Red/Green Folder Stack -->
+                <rect x="195" y="194" width="44" height="12" rx="2" fill="#008751"/>
+                <rect x="199" y="188" width="40" height="8" rx="2" fill="#fef08a"/>
+
+                <!-- Emerald Carpet Runner -->
+                ${tierId >= 4 ? `<polygon points="180,296 460,296 520,360 120,360" fill="#008751" opacity="0.22"/>` : ''}
+            </svg>`;
+        }
+
+        /* ==================== CORE GAME LOGIC ==================== */
+        function refreshTasks(silent = false) {
+            const tier = getTierForLevel(state.level);
+            const pool = TASK_POOL[tier.id] || TASK_POOL[1];
+            state.activeTasks = pool.map((t, idx) => ({ ...t, id: `${tier.id}_${idx}_${Date.now()}` }));
+            if (!silent) {
+                SoundFX.click();
+                showToast('New area tasks refreshed!', 'green');
+            }
+            renderAll();
+        }
+
+        function gainXP(amount) {
+            state.xp += amount;
+            while (state.level < 100 && state.xp >= xpNeededForLevel(state.level)) {
+                state.xp -= xpNeededForLevel(state.level);
+                state.level++;
+                const newRole = getRoleTitle(state.level);
+                SoundFX.levelUp();
+                showToast(`🎉 Level Up! Lv ${state.level}: ${newRole}`, 'gold');
+                addFeed(`Promoted to Level ${state.level} — ${newRole}!`, 'level');
+                // Refresh tasks when crossing into a new tier
+                if ([16, 36, 61, 86].includes(state.level)) {
+                    refreshTasks(true);
+                    launchConfetti(60);
+                }
+            }
+            if (state.level >= 100) {
+                state.xp = xpNeededForLevel(100);
+            }
+        }
+
+        function updateStars() {
+            const prev = state.stars;
+            let earned = 0;
+            if (state.tasksCompleted >= 5 || state.level >= 10 || state.starPower >= 33) earned = 1;
+            if ((state.tasksCompleted >= 12 || state.level >= 30 || state.starPower >= 66) && earned >= 1) earned = 2;
+            if ((state.tasksCompleted >= 20 || state.level >= 50 || state.starPower >= 100) && earned >= 2) earned = 3;
+
+            state.stars = Math.max(state.stars, earned);
+
+            if (state.stars > prev) {
+                SoundFX.levelUp();
+                launchConfetti(80);
+                if (state.stars === 3) {
+                    showToast('★★★ 3 Stars Earned! RUN FOR PRESIDENCY unlocked!', 'gold');
+                    addFeed('You earned your 3rd Star! The Presidential Campaign Portal is now UNLOCKED!', 'level');
+                } else {
+                    showToast(`★ Star ${state.stars} Earned! Keep serving Nigeria!`, 'gold');
+                    addFeed(`You earned Star #${state.stars} for exemplary civic service!`, 'level');
+                }
+            }
+        }
+
+        function maybeTriggerDilemma() {
+            if (Math.random() < 0.28) {
+                const d = DILEMMAS[Math.floor(Math.random() * DILEMMAS.length)];
+                openDilemmaModal(d);
+            }
+        }
+
+        function openDilemmaModal(dilemma) {
+            document.getElementById('dilemmaTitle').textContent = dilemma.title;
+            document.getElementById('dilemmaDesc').textContent = dilemma.desc;
+            const c = document.getElementById('dilemmaChoices');
+            c.innerHTML = '';
+            dilemma.choices.forEach(ch => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-[#008751] hover:bg-emerald-50 text-xs sm:text-sm font-bold text-slate-800';
+                btn.textContent = ch.text;
+                btn.onclick = () => {
+                    const ef = ch.effect;
+                    if (ef.budget) state.budget = Math.max(0, state.budget + ef.budget);
+                    if (ef.energy) state.energy = clamp(state.energy + ef.energy);
+                    if (ef.approval) state.approval = clamp(state.approval + ef.approval);
+                    if (ef.integrity) state.integrity = clamp(state.integrity + ef.integrity);
+                    if (ef.charisma) state.charisma = clamp(state.charisma + ef.charisma);
+                    if (ef.influence) state.influence = clamp(state.influence + ef.influence);
+                    if (ef.xp) gainXP(ef.xp);
+                    SoundFX.success();
+                    showToast(ch.msg, 'green');
+                    addFeed(`Dilemma: ${ch.msg}`, 'info');
+                    document.getElementById('dilemmaModal').classList.add('hidden');
+                    updateStars();
+                    saveState();
+                    renderAll();
+                };
+                c.appendChild(btn);
+            });
+            document.getElementById('dilemmaModal').classList.remove('hidden');
+        }
+
+        function completeTask(taskId) {
+            const idx = state.activeTasks.findIndex(t => t.id === taskId);
+            if (idx === -1) return;
+            const task = state.activeTasks[idx];
+
+            if (state.energy < task.energy) {
+                SoundFX.warn();
+                showToast('Low Energy! Rest & Drink Tea in My Office first.', 'red');
+                return;
+            }
+            if (state.budget < task.cost) {
+                SoundFX.warn();
+                showToast(`Need ₦${formatNaira(task.cost)}! Do a Civic Grant action first.`, 'red');
+                return;
+            }
+
+            state.energy = clamp(state.energy - task.energy);
+            state.budget = state.budget - task.cost + task.budget;
+            state.approval = clamp(state.approval + task.approval);
+            state.integrity = clamp(state.integrity + task.integrity);
+            state.influence = clamp(state.influence + 3);
+            state.starPower = clamp(state.starPower + task.star);
+            state.tasksCompleted++;
+
+            gainXP(task.xp);
+            updateStars();
+
+            SoundFX.success();
+            showToast(`✅ ${task.title} completed! +${task.xp} XP`, 'green');
+            addFeed(`Completed "${task.title}" (+${task.xp} XP, +₦${formatNaira(task.budget - task.cost)} net).`, 'good');
+
+            // Replace completed task with another from pool
+            const tier = getTierForLevel(state.level);
+            const pool = TASK_POOL[tier.id] || TASK_POOL[1];
+            const replacement = pool[Math.floor(Math.random() * pool.length)];
+            state.activeTasks[idx] = { ...replacement, id: `${tier.id}_r_${Date.now()}` };
+
+            saveState();
+            renderAll();
+            maybeTriggerDilemma();
+        }
+
+        function doQuickAction(type) {
+            if (type === 'rest') {
+                state.energy = clamp(state.energy + 35);
+                SoundFX.success();
+                showToast('☕ Refreshed with Nigerian tea! +35 Energy', 'green');
+                addFeed('Took a short break and enjoyed warm tea (+35 Energy).', 'info');
+            } else if (type === 'gym') {
+                state.energy = clamp(state.energy + 15);
+                state.charisma = clamp(state.charisma + 4);
+                SoundFX.success();
+                showToast('🏃 Great morning jog! +15 Energy, +4 Charisma', 'green');
+            } else if (type === 'study') {
+                if (state.energy < 12) return showToast('Too tired! Rest first.', 'red');
+                state.energy = clamp(state.energy - 12);
+                state.influence = clamp(state.influence + 5);
+                gainXP(25);
+                SoundFX.success();
+                showToast('📖 Studied the Constitution! +25 XP, +5 Influence', 'green');
+            } else if (type === 'media') {
+                if (state.energy < 15) return showToast('Too tired! Rest first.', 'red');
+                state.energy = clamp(state.energy - 15);
+                state.approval = clamp(state.approval + 6);
+                state.charisma = clamp(state.charisma + 5);
+                gainXP(20);
+                SoundFX.success();
+                showToast('🎙️ Great interview! +6 Approval, +5 Charisma', 'green');
+                addFeed('Spoke brilliantly on national radio (+6% Approval).', 'good');
+            } else if (type === 'outreach') {
+                if (state.energy < 15) return showToast('Too tired! Rest first.', 'red');
+                state.energy = clamp(state.energy - 15);
+                state.integrity = clamp(state.integrity + 5);
+                state.approval = clamp(state.approval + 5);
+                state.starPower = clamp(state.starPower + 3);
+                gainXP(20);
+                updateStars();
+                SoundFX.success();
+                showToast('🤝 Community outreach loved! +5 Integrity, +5 Approval', 'green');
+            } else if (type === 'fundraise') {
+                if (state.energy < 18) return showToast('Too tired! Rest first.', 'red');
+                const grant = 25000 + state.level * 2200;
+                state.energy = clamp(state.energy - 18);
+                state.budget += grant;
+                gainXP(15);
+                SoundFX.success();
+                showToast(`💼 Civic grant secured! +₦${formatNaira(grant)}`, 'green');
+                addFeed(`Secured a civic development grant (+₦${formatNaira(grant)}).`, 'good');
+            }
+            saveState();
+            renderAll();
+        }
+
+        /* ==================== PRESIDENTIAL CAMPAIGN ==================== */
+        function campaignInZone(zoneId) {
+            const cost = 40000;
+            if (state.energy < 15) {
+                SoundFX.warn();
+                return showToast('Need 15 Energy to hold a rally!', 'red');
+            }
+            if (state.budget < cost) {
+                SoundFX.warn();
+                return showToast(`Need ₦${formatNaira(cost)} to campaign in this zone!`, 'red');
+            }
+            state.energy = clamp(state.energy - 15);
+            state.budget -= cost;
+            const gain = 7 + Math.floor(state.charisma / 22);
+            state.campaign.zoneSupport[zoneId] = clamp((state.campaign.zoneSupport[zoneId] || 40) + gain);
+            state.approval = clamp(state.approval + 2);
+            SoundFX.success();
+            const zName = GEOPOLITICAL_ZONES.find(z => z.id === zoneId)?.name || zoneId;
+            showToast(`🎤 Huge rally in ${zName}! +${gain}% support`, 'gold');
+            addFeed(`Campaigned in ${zName} (+${gain}% voter support).`, 'good');
+            saveState();
+            renderCampaign();
+            renderHUD();
+        }
+
+        function answerDebate(idx) {
+            if (state.campaign.debateAnswered) return;
+            const opt = DEBATE_QUESTION.options[idx];
+            state.campaign.debateAnswered = true;
+            state.campaign.debateBonus = opt.bonus;
+            if (opt.integrity) state.integrity = clamp(state.integrity + opt.integrity);
+            if (opt.charisma) state.charisma = clamp(state.charisma + opt.charisma);
+            SoundFX.success();
+            showToast(opt.msg, opt.bonus > 0 ? 'gold' : 'red');
+            addFeed(`Presidential Debate: ${opt.msg}`, opt.bonus > 0 ? 'level' : 'info');
+            saveState();
+            renderCampaign();
+            renderHUD();
+        }
+
+        function getProjectedVoteShare() {
+            const vals = Object.values(state.campaign.zoneSupport);
+            const avgZone = vals.reduce((a, b) => a + b, 0) / vals.length;
+            const bonus = (state.approval - 50) * 0.15 + (state.integrity - 50) * 0.1 + state.campaign.debateBonus;
+            return Math.round(clamp(avgZone + bonus, 18, 92));
+        }
+
+        function runFinalElection() {
+            const share = getProjectedVoteShare();
+            const resBox = document.getElementById('electionResultBox');
+            resBox.classList.remove('hidden');
+
+            if (share >= 50) {
+                state.isPresident = true;
+                state.campaign.wonElection = true;
+                state.level = Math.max(state.level, 86);
+                SoundFX.levelUp();
+                launchConfetti(160);
+                resBox.className = 'rounded-2xl p-5 border-2 border-[#D4AF37] bg-gradient-to-br from-emerald-50 to-amber-50 text-center space-y-2';
+                resBox.innerHTML = `
+                    <div class="text-3xl">🎉🇳🇬</div>
+                    <h3 class="text-xl font-black text-[#008751]">VICTORY! PRESIDENT-ELECT!</h3>
+                    <p class="text-sm text-slate-700 font-medium">You won the Presidential Election with <strong>${share}%</strong> of the national vote! Welcome to <strong>Aso Rock Presidential Villa</strong>.</p>
+                    <p class="text-xs text-slate-500">Continue governing and completing federal tasks all the way to Level 100!</p>
+                `;
+                addFeed(`🏆 ELECTED PRESIDENT OF NIGERIA with ${share}% of votes!`, 'level');
+                refreshTasks(true);
+            } else {
+                SoundFX.warn();
+                resBox.className = 'rounded-2xl p-5 border border-rose-200 bg-rose-50 text-center space-y-2';
+                resBox.innerHTML = `
+                    <div class="text-2xl">📊</div>
+                    <h3 class="text-lg font-extrabold text-rose-800">Close Race: ${share}% Vote Share</h3>
+                    <p class="text-xs text-rose-700">You need at least <strong>50%</strong> to win the Presidency. Campaign in more geopolitical zones and answer the live debate, then try again!</p>
+                `;
+            }
+            saveState();
+            renderAll();
+        }
+
+        /* ==================== RENDER FUNCTIONS ==================== */
+        function renderHUD() {
+            const needed = xpNeededForLevel(state.level);
+            const pct = Math.min(100, Math.round((state.xp / needed) * 100));
+            const tier = getTierForLevel(state.level);
+
+            const dayClock = document.getElementById('hudDayClock');
+            const friCount = document.getElementById('hudFridayCountdown');
+            if (dayClock && friCount) {
+                dayClock.textContent = DAYS_OF_WEEK[state.dayIndex].slice(0, 3);
+                const daysLeft = (4 - state.dayIndex + 7) % 7;
+                friCount.textContent = daysLeft === 0 ? 'VOTING OPEN!' : `Election in ${daysLeft}d`;
+            }
+
+            document.getElementById('hudNickname').textContent = state.nickname;
+            document.getElementById('hudZoneBadge').textContent = state.homeState.split(' ')[0];
+            document.getElementById('hudRole').textContent = getRoleTitle(state.level);
+            document.getElementById('hudLevel').textContent = `Level ${state.level} / 100`;
+            document.getElementById('hudXpText').textContent = `${state.xp} / ${needed} XP`;
+            document.getElementById('hudXpBar').style.width = `${pct}%`;
+            document.getElementById('hudBudget').textContent = formatNaira(state.budget);
+
+            // Stars
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`star${i}`);
+                el.className = i <= state.stars
+                    ? 'text-lg leading-none text-[#D4AF37] scale-110 transition-transform drop-shadow-sm'
+                    : 'text-base leading-none text-slate-300 transition-transform';
+            }
+
+            // Show Run for Presidency button when 3 stars earned
+            const runBtn = document.getElementById('runPresidencyBtn');
+            if (state.stars >= 3 && !state.isPresident) {
+                runBtn.classList.remove('hidden');
+            } else {
+                runBtn.classList.add('hidden');
+            }
+
+            // Sidebar avatar & mood plumbob
+            document.getElementById('gameAvatarContainer').innerHTML = buildAvatarSVG(state.avatarStyle, state.avatarColor);
+            const moodScore = (state.energy + state.approval + state.integrity) / 3;
+            const pbMain = document.getElementById('plumbobMain');
+            const pbLight = document.getElementById('plumbobLight');
+            const moodBadge = document.getElementById('sidebarMoodBadge');
+
+            if (moodScore >= 60) {
+                pbMain.setAttribute('fill', '#10b981');
+                pbLight.setAttribute('fill', '#6ee7b7');
+                moodBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-1';
+                moodBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Mood: Thriving';
+            } else if (moodScore >= 38) {
+                pbMain.setAttribute('fill', '#eab308');
+                pbLight.setAttribute('fill', '#fef08a');
+                moodBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-1';
+                moodBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mood: Steady';
+            } else {
+                pbMain.setAttribute('fill', '#ef4444');
+                pbLight.setAttribute('fill', '#fca5a5');
+                moodBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold mb-1';
+                moodBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span> Mood: Struggling';
+            }
+
+            document.getElementById('sidebarTierLabel').textContent = `Tier ${tier.id} · ${tier.name}`;
+            document.getElementById('tasksCompletedStat').textContent = `${state.tasksCompleted} Tasks Done`;
+
+            // Star power bar
+            document.getElementById('starPowerText').textContent = `${Math.round(state.starPower)}%`;
+            document.getElementById('starPowerBar').style.width = `${clamp(state.starPower)}%`;
+            document.getElementById('starReqHint').textContent =
+                state.stars >= 3 ? 'All 3 Stars Earned! Run for Presidency!' :
+                state.stars === 2 ? `Next Star: 20 tasks (${state.tasksCompleted}/20) or Lv 50` :
+                state.stars === 1 ? `Next Star: 12 tasks (${state.tasksCompleted}/12) or Lv 30` :
+                `Next Star: 5 tasks (${state.tasksCompleted}/5) or Lv 10`;
+
+            // Stats bars
+            const setBar = (id, val, suffix = '%') => {
+                document.getElementById(`stat${id}Val`).textContent = `${Math.round(val)}${suffix}`;
+                document.getElementById(`stat${id}Bar`).style.width = `${clamp(val)}%`;
+            };
+            setBar('Energy', state.energy);
+            setBar('Approval', state.approval);
+            setBar('Integrity', state.integrity);
+            setBar('Charisma', state.charisma, '');
+            setBar('Influence', state.influence, '');
+
+            // Office scene
+            const officeTier = state.isPresident ? 5 : tier.id;
+            document.getElementById('officeSceneContainer').innerHTML = renderOfficeSVG(officeTier);
+            document.getElementById('officeLocationTag').textContent = `Location: ${tier.officeTag}`;
+            document.getElementById('officeTitle').textContent = state.isPresident ? 'Aso Rock Presidential Office' : tier.officeTitle;
+            document.getElementById('officeNextUpgrade').textContent = tier.nextLabel;
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('tasksList');
+            list.innerHTML = '';
+            state.activeTasks.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl border border-slate-200 bg-white/90 hover:border-emerald-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="font-extrabold text-sm text-slate-900">${t.title}</div>
+                        <p class="text-xs text-slate-600">${t.desc}</p>
+                        <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">+${t.xp} XP</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">+${t.star}% Star</span>
+                            <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700">+${t.approval}% Approval</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Cost: ₦${formatNaira(t.cost)} · -${t.energy} EN</span>
+                        </div>
+                    </div>
+                    <button onclick="completeTask('${t.id}')" class="game-btn px-4 py-2.5 rounded-xl bg-[#008751] hover:bg-[#007043] text-white text-xs font-extrabold shrink-0">Execute</button>
+                `;
+                list.appendChild(card);
+            });
+
+            // Featured priority task on right sidebar
+            const ft = state.activeTasks[0];
+            const ftBox = document.getElementById('featuredTaskCard');
+            if (ft) {
+                ftBox.innerHTML = `
+                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-2">
+                        <div class="font-extrabold text-xs text-slate-900">${ft.title}</div>
+                        <p class="text-[11px] text-slate-600">${ft.desc}</p>
+                        <div class="flex items-center justify-between text-[10px] font-bold text-emerald-800">
+                            <span>+${ft.xp} XP · +${ft.star}% ★</span>
+                            <span>₦${formatNaira(ft.cost)}</span>
+                        </div>
+                        <button onclick="completeTask('${ft.id}')" class="game-btn w-full py-2 rounded-xl bg-[#008751] text-white text-xs font-bold">Fulfill Task</button>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCareerLadder() {
+            const c = document.getElementById('careerLadderContainer');
+            c.innerHTML = '';
+            CAREER_TIERS.forEach(t => {
+                const isCurrent = state.level >= t.min && state.level <= t.max;
+                const isDone = state.level > t.max;
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-2xl border ${isCurrent ? 'border-[#008751] bg-emerald-50/70 shadow-sm' : isDone ? 'border-emerald-200 bg-white/80' : 'border-slate-200 bg-slate-50/70 opacity-80'}`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="font-extrabold text-sm text-slate-900">Tier ${t.id}: ${t.name}</div>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${isCurrent ? 'bg-[#008751] text-white' : isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                            Lv ${t.min}–${t.max} ${isCurrent ? '· YOU' : isDone ? '· ✓' : ''}
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${t.roles.map(r => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">${r}</span>`).join('')}
+                    </div>
+                `;
+                c.appendChild(div);
+            });
+        }
+
+        function renderCampaign() {
+            const locked = document.getElementById('campaignLockedCard');
+            const active = document.getElementById('campaignActiveCard');
+            document.getElementById('lockedStarCount').textContent = state.stars;
+
+            if (state.stars < 3) {
+                locked.classList.remove('hidden');
+                active.classList.add('hidden');
+                return;
+            }
+            locked.classList.add('hidden');
+            active.classList.remove('hidden');
+
+            document.getElementById('projectedVoteShare').textContent = `${getProjectedVoteShare()}%`;
+
+            const grid = document.getElementById('zonesGrid');
+            grid.innerHTML = '';
+            GEOPOLITICAL_ZONES.forEach(z => {
+                const sup = state.campaign.zoneSupport[z.id] || z.base;
+                const el = document.createElement('div');
+                el.className = 'p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2';
+                el.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-extrabold">
+                        <span>${z.name}</span>
+                        <span class="text-[#008751]">${sup}%</span>
+                    </div>
+                    <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div class="bar-fill h-full bg-gradient-to-r from-[#008751] to-emerald-400" style="width:${sup}%"></div>
+                    </div>
+                    <button onclick="campaignInZone('${z.id}')" class="game-btn w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#008751] text-[11px] font-bold border border-emerald-200">
+                        Hold Rally (₦40k · -15 EN)
+                    </button>
+                `;
+                grid.appendChild(el);
+            });
+
+            // Debate
+            document.getElementById('debateQuestionText').textContent = DEBATE_QUESTION.q;
+            document.getElementById('debateStatusBadge').textContent = state.campaign.debateAnswered ? 'Completed ✓' : 'Action Required';
+            const dOpts = document.getElementById('debateOptions');
+            dOpts.innerHTML = '';
+            if (!state.campaign.debateAnswered) {
+                DEBATE_QUESTION.options.forEach((o, i) => {
+                    const b = document.createElement('button');
+                    b.className = 'game-btn text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15';
+                    b.textContent = o.text;
+                    b.onclick = () => answerDebate(i);
+                    dOpts.appendChild(b);
+                });
+            } else {
+                dOpts.innerHTML = `<div class="text-xs font-bold text-[#F3E5AB]">Debate impact applied: ${state.campaign.debateBonus > 0 ? '+' : ''}${state.campaign.debateBonus}% vote boost!</div>`;
+            }
+        }
+
+        function renderFeed() {
+            const box = document.getElementById('eventFeed');
+            box.innerHTML = '';
+            state.feed.forEach(item => {
+                const bg = item.type === 'level' ? 'bg-amber-50 border-amber-200 text-amber-950' :
+                           item.type === 'good' ? 'bg-emerald-50/70 border-emerald-100 text-slate-800' :
+                           'bg-slate-50 border-slate-200/70 text-slate-700';
+                const el = document.createElement('div');
+                el.className = `p-2.5 rounded-xl border ${bg}`;
+                el.innerHTML = `<div class="font-medium leading-snug">${item.text}</div><div class="text-[10px] text-slate-400 mt-1">${item.time}</div>`;
+                box.appendChild(el);
+            });
+        }
+
+        function renderAll() {
+            renderHUD();
+            renderTasks();
+            renderPartiesAndBillboards();
+            renderVoting();
+            renderLiveTicker();
+            renderCareerLadder();
+            renderCampaign();
+            renderFeed();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold bg-[#008751] text-white shadow-sm whitespace-nowrap';
+                } else {
+                    btn.className = 'nav-tab flex-1 py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 whitespace-nowrap';
+                }
+            });
+            SoundFX.click();
+        }
+
+        /* ==================== CONFETTI EFFECT ==================== */
+        function launchConfetti(count = 100) {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = ['#008751', '#D4AF37', '#ffffff', '#10b981', '#fef08a'];
+            const pieces = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * 140,
+                w: 6 + Math.random() * 6,
+                h: 4 + Math.random() * 8,
+                vy: 2.5 + Math.random() * 4,
+                vx: (Math.random() - 0.5) * 3,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * Math.PI
+            }));
+            let frame = 0;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += 0.08;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (++frame < 140) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            draw();
+        }
+
+        /* ==================== STARTUP & EVENTS ==================== */
+        function enterGame() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('gameApp').classList.remove('hidden');
+            if (!state.activeTasks || state.activeTasks.length === 0) refreshTasks(true);
+            renderAll();
+        }
+
+        function confirmResetCareer() {
+            localStorage.removeItem(SAVE_KEY);
+            location.reload();
+        }
+
+        window.onload = function () {
+            // Setup Welcome Preview Avatar
+            const updateWelcomePreview = () => {
+                document.getElementById('welcomeAvatarPreview').innerHTML = buildAvatarSVG(selectedWelcomeStyle, selectedWelcomeColor);
+                const val = document.getElementById('playerNickname').value.trim();
+                document.getElementById('previewNameLabel').textContent = val || 'Your Nickname';
+            };
+            updateWelcomePreview();
+
+            document.getElementById('playerNickname').addEventListener('input', updateWelcomePreview);
+
+            document.querySelectorAll('.style-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedWelcomeStyle = btn.dataset.style;
+                    document.querySelectorAll('.style-opt').forEach(b => {
+                        b.className = b === btn
+                            ? 'style-opt flex-1 py-2 rounded-xl border-2 border-[#008751] bg-emerald-50 text-xs font-bold text-emerald-900'
+                            : 'style-opt flex-1 py-2 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700';
+                    });
+                    updateWelcomePreview();
+                });
+            });
+
+            document.querySelectorAll('.color-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedWelcomeColor = btn.dataset.color;
+                    document.querySelectorAll('.color-opt').forEach(b => {
+                        b.classList.remove('ring-2', 'ring-[#008751]');
+                    });
+                    btn.classList.add('ring-2', 'ring-[#008751]');
+                    updateWelcomePreview();
+                });
+            });
+
+            // Check existing save
+            const saved = loadState();
+            if (saved) {
+                document.getElementById('resumeBanner').classList.remove('hidden');
+                document.getElementById('resumeDetails').textContent = `${saved.nickname} · Level ${saved.level} · ${saved.stars}★`;
+                document.getElementById('continueSaveBtn').addEventListener('click', () => {
+                    state = saved;
+                    enterGame();
+                });
+            }
+
+            // Start Form submit
+            document.getElementById('startForm').addEventListener('submit', e => {
+                e.preventDefault();
+                const nick = document.getElementById('playerNickname').value.trim();
+                const st = document.getElementById('homeState').value;
+                if (!nick) return;
+                state = createInitialState(nick, st, selectedWelcomeStyle, selectedWelcomeColor);
+                SoundFX.levelUp();
+                saveState();
+                enterGame();
+            });
+
+            // Nav tabs
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Top HUD buttons
+            document.getElementById('runPresidencyBtn').addEventListener('click', () => switchTab('campaign'));
+            document.getElementById('audioToggleBtn').addEventListener('click', () => {
+                SoundFX.enabled = !SoundFX.enabled;
+                document.getElementById('audioToggleBtn').textContent = SoundFX.enabled ? '🔊' : '🔇';
+            });
+            document.getElementById('resetCareerBtn').addEventListener('click', () => {
+                document.getElementById('resetConfirmModal').classList.remove('hidden');
+            });
+        };
+    </script>
+</body>
+</html>
